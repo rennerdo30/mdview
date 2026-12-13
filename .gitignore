@@ -1,5 +1,6 @@
 # Rust / Cargo
 /target/
+/artifacts/
 **/*.rs.bk
 
 # IDE

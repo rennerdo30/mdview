@@ -1,0 +1,54 @@
+{
+  "app_name": "mdview",
+  "display_name": "mdview",
+  "binary_name": "mdview",
+  "archive_prefix": "mdview",
+  "bundle_id": "com.mdview.mdview",
+  "cargo_package": "mdview",
+  "min_macos": "14.0",
+  "category": "public.app-category.productivity",
+  "formats": ["app", "zip", "dmg", "pkg"],
+  "version_args": ["--version"],
+  "version_output_template": "mdview {version}",
+  "icon": {
+    "name": "mdview",
+    "svg": "assets/icon.svg",
+    "fallback": "assets/icon.ico"
+  },
+  "licenses": {
+    "files": ["LICENSE"]
+  },
+  "info_plist": {
+    "NSHighResolutionCapable": true,
+    "NSSupportsAutomaticGraphicsSwitching": true,
+    "CFBundleDocumentTypes": [
+      {
+        "CFBundleTypeName": "Markdown Document",
+        "CFBundleTypeRole": "Viewer",
+        "LSHandlerRank": "Alternate",
+        "LSItemContentTypes": ["net.daringfireball.markdown", "public.plain-text"],
+        "CFBundleTypeExtensions": [
+          "md",
+          "markdown",
+          "mkd",
+          "mkdn",
+          "mdown",
+          "mdwn",
+          "mdtxt",
+          "qmd",
+          "mdx"
+        ]
+      }
+    ]
+  },
+  "dmg": {
+    "volume_name": "mdview {version}",
+    "include_license": true
+  },
+  "pkg": {
+    "identifier": "com.mdview.mdview.pkg",
+    "install_location": "/Applications",
+    "allow_current_user_home": true,
+    "allow_local_system": true
+  }
+}

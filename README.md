@@ -27,8 +27,10 @@ Written in Rust with [egui](https://github.com/emilk/egui); Markdown is parsed w
 
 ## Install
 
-Prebuilt binaries for Linux, macOS (x86_64 / aarch64) and Windows are attached to the
-[`nightly` release](https://github.com/rennerdo30/mdview/releases/tag/nightly).
+Download a release from [GitHub Releases](https://github.com/rennerdo30/mdview/releases):
+
+- **macOS (Apple Silicon / Intel):** open `mdview-<version>-macos-<arch>.dmg` and drag `mdview.app` to `Applications`, run `mdview-<version>-macos-<arch>.pkg`, or unpack `mdview-<version>-macos-<arch>.zip`.
+- **Nightly raw binaries:** prebuilt binaries for Linux, macOS (x86_64 / aarch64) and Windows are attached to the [`nightly` release](https://github.com/rennerdo30/mdview/releases/tag/nightly).
 
 Build from source (stable Rust toolchain, edition 2021):
 
@@ -37,6 +39,9 @@ git clone https://github.com/rennerdo30/mdview
 cd mdview
 cargo build --release
 # binary at target/release/mdview
+
+# Or package a macOS .app bundle, .zip, .dmg, and .pkg locally:
+python3 scripts/package-macos.py
 ```
 
 Or install it straight from the repository:
