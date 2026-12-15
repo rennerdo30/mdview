@@ -142,12 +142,14 @@ impl AnnotationPopup {
                                     rect.expand(SWATCH_SELECTED_STROKE),
                                     radius::SM,
                                     egui::Stroke::new(SWATCH_SELECTED_STROKE, colors.accent),
+                                    egui::StrokeKind::Middle,
                                 );
                             } else if response.hovered() {
                                 ui.painter().rect_stroke(
                                     rect,
                                     radius::XS,
                                     egui::Stroke::new(1.0, colors.border_strong),
+                                    egui::StrokeKind::Middle,
                                 );
                             }
                         }

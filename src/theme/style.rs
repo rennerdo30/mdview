@@ -4,7 +4,7 @@
 
 #![allow(dead_code)]
 
-use egui::{Color32, FontId, Rounding, Shadow, Stroke, Style, Vec2, Visuals};
+use egui::{Color32, CornerRadius, FontId, Shadow, Stroke, Style, Vec2, Visuals};
 
 use crate::config::Config;
 
@@ -289,9 +289,9 @@ pub fn create_style(theme_name: &str, config: &Config) -> Style {
 
     // Common spacing and sizing
     style.spacing.item_spacing = Vec2::new(space::SM, 6.0);
-    style.spacing.window_margin = egui::Margin::same(space::LG);
+    style.spacing.window_margin = egui::Margin::same(space::LG as i8);
     style.spacing.button_padding = Vec2::new(space::MD, 6.0);
-    style.spacing.menu_margin = egui::Margin::same(space::SM);
+    style.spacing.menu_margin = egui::Margin::same(space::SM as i8);
     style.spacing.indent = 20.0;
     style.spacing.slider_width = 180.0;
     style.spacing.combo_width = 160.0;
@@ -300,8 +300,8 @@ pub fn create_style(theme_name: &str, config: &Config) -> Style {
     style.spacing.icon_width = 18.0;
 
     // Refined rounding
-    style.visuals.window_rounding = Rounding::same(radius::XL);
-    style.visuals.menu_rounding = Rounding::same(radius::LG);
+    style.visuals.window_corner_radius = CornerRadius::same(radius::XL as u8);
+    style.visuals.menu_corner_radius = CornerRadius::same(radius::LG as u8);
 
     // Apply font sizes
     let base_size = config.theme.fonts.size;
@@ -391,19 +391,19 @@ fn apply_theme(style: &mut Style, config: &Config, mut visuals: Visuals, colors:
     // Elevation
     let (shadow_alpha, popup_alpha) = if colors.is_dark { (80, 60) } else { (28, 20) };
     visuals.window_shadow = Shadow {
-        offset: Vec2::new(0.0, 4.0),
-        blur: 20.0,
-        spread: 0.0,
+        offset: [0, 4],
+        blur: 20,
+        spread: 0,
         color: Color32::from_black_alpha(shadow_alpha),
     };
     visuals.popup_shadow = Shadow {
-        offset: Vec2::new(0.0, 2.0),
-        blur: 12.0,
-        spread: 0.0,
+        offset: [0, 2],
+        blur: 12,
+        spread: 0,
         color: Color32::from_black_alpha(popup_alpha),
     };
 
-    let rounding = Rounding::same(radius::MD);
+    let corner_radius = CornerRadius::same(radius::MD as u8);
 
     // Non-interactive (labels, separators, frames)
     visuals.widgets.noninteractive.bg_fill = Color32::TRANSPARENT;
@@ -412,21 +412,21 @@ fn apply_theme(style: &mut Style, config: &Config, mut visuals: Visuals, colors:
         Stroke::new(BORDER_STROKE_WIDTH, colors.border_subtle);
     visuals.widgets.noninteractive.fg_stroke =
         Stroke::new(BORDER_STROKE_WIDTH, colors.text_secondary);
-    visuals.widgets.noninteractive.rounding = rounding;
+    visuals.widgets.noninteractive.corner_radius = corner_radius;
 
     // Resting interactive widgets
     visuals.widgets.inactive.bg_fill = colors.elevated_bg;
     visuals.widgets.inactive.weak_bg_fill = colors.elevated_bg;
     visuals.widgets.inactive.bg_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.border_default);
     visuals.widgets.inactive.fg_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.text_primary);
-    visuals.widgets.inactive.rounding = rounding;
+    visuals.widgets.inactive.corner_radius = corner_radius;
 
     // Hover
     visuals.widgets.hovered.bg_fill = colors.hover_bg;
     visuals.widgets.hovered.weak_bg_fill = colors.hover_bg;
     visuals.widgets.hovered.bg_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.border_strong);
     visuals.widgets.hovered.fg_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.text_primary);
-    visuals.widgets.hovered.rounding = rounding;
+    visuals.widgets.hovered.corner_radius = corner_radius;
     visuals.widgets.hovered.expansion = HOVER_EXPANSION;
 
     // Pressed and keyboard-focused widgets share this state in egui, so the accent outline
@@ -435,7 +435,7 @@ fn apply_theme(style: &mut Style, config: &Config, mut visuals: Visuals, colors:
     visuals.widgets.active.weak_bg_fill = colors.active_bg;
     visuals.widgets.active.bg_stroke = Stroke::new(FOCUS_STROKE_WIDTH, colors.accent);
     visuals.widgets.active.fg_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.text_primary);
-    visuals.widgets.active.rounding = rounding;
+    visuals.widgets.active.corner_radius = corner_radius;
     visuals.widgets.active.expansion = HOVER_EXPANSION;
 
     // Open menus and combo boxes
@@ -443,7 +443,7 @@ fn apply_theme(style: &mut Style, config: &Config, mut visuals: Visuals, colors:
     visuals.widgets.open.weak_bg_fill = colors.active_bg;
     visuals.widgets.open.bg_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.border_strong);
     visuals.widgets.open.fg_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.text_primary);
-    visuals.widgets.open.rounding = rounding;
+    visuals.widgets.open.corner_radius = corner_radius;
 
     visuals.window_stroke = Stroke::new(BORDER_STROKE_WIDTH, colors.border_default);
     visuals.warn_fg_color = colors.warning_text;
