@@ -1110,8 +1110,7 @@ impl MarkdownRenderer {
                 {
                     let local = pos - galley_pos;
                     let cursor = galley.cursor_from_pos(local);
-                    let byte_offset =
-                        byte_offset_for_char_index(galley.text(), cursor.ccursor.index);
+                    let byte_offset = byte_offset_for_char_index(galley.text(), cursor.index);
                     return Some((target.start + byte_offset).min(target.end));
                 }
 
@@ -1954,7 +1953,7 @@ impl MarkdownRenderer {
                 1.0,
                 ui.visuals().widgets.noninteractive.bg_stroke.color,
             ))
-            .inner_margin(egui::Margin::same(8.0))
+            .inner_margin(egui::Margin::same(8))
             .show(ui, |ui| {
                 ui.label(
                     RichText::new(label)
@@ -2570,8 +2569,8 @@ impl MarkdownRenderer {
         egui::Frame::none()
             .fill(theme_colors::code_block_bg(is_dark))
             .inner_margin(padding)
-            .outer_margin(egui::Margin::symmetric(0.0, 4.0))
-            .rounding(4.0)
+            .outer_margin(egui::Margin::symmetric(0, 4))
+            .corner_radius(4)
             .show(ui, |ui| {
                 // Show language label if present
                 if let Some(lang) = &lang_label {
@@ -2704,9 +2703,9 @@ impl MarkdownRenderer {
     ) {
         egui::Frame::none()
             .fill(Color32::from_rgb(250, 250, 252))
-            .inner_margin(egui::Margin::same(16.0))
-            .outer_margin(egui::Margin::symmetric(0.0, 4.0))
-            .rounding(8.0)
+            .inner_margin(egui::Margin::same(16))
+            .outer_margin(egui::Margin::symmetric(0, 4))
+            .corner_radius(8)
             .stroke(egui::Stroke::new(1.0, Color32::from_rgb(200, 210, 220)))
             .show(ui, |ui| {
                 // Header
@@ -2763,9 +2762,9 @@ impl MarkdownRenderer {
     fn render_mermaid_loading(&self, ui: &mut Ui, _code: &str, diagram_type: &str) {
         egui::Frame::none()
             .fill(Color32::from_rgb(240, 245, 250))
-            .inner_margin(egui::Margin::same(16.0))
-            .outer_margin(egui::Margin::symmetric(0.0, 4.0))
-            .rounding(8.0)
+            .inner_margin(egui::Margin::same(16))
+            .outer_margin(egui::Margin::symmetric(0, 4))
+            .corner_radius(8)
             .stroke(egui::Stroke::new(1.0, Color32::from_rgb(200, 210, 220)))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -2808,9 +2807,9 @@ impl MarkdownRenderer {
     fn render_mermaid_fallback(&mut self, ui: &mut Ui, code: &str, diagram_type: &str) {
         egui::Frame::none()
             .fill(Color32::from_rgb(30, 35, 45))
-            .inner_margin(egui::Margin::same(16.0))
-            .outer_margin(egui::Margin::symmetric(0.0, 4.0))
-            .rounding(8.0)
+            .inner_margin(egui::Margin::same(16))
+            .outer_margin(egui::Margin::symmetric(0, 4))
+            .corner_radius(8)
             .stroke(egui::Stroke::new(1.0, Color32::from_rgb(60, 70, 90)))
             .show(ui, |ui| {
                 // Header with diagram icon and type
@@ -2870,8 +2869,8 @@ impl MarkdownRenderer {
     fn render_mermaid_install_helper(&self, ui: &mut Ui) {
         egui::Frame::none()
             .fill(Color32::from_rgb(45, 50, 65))
-            .inner_margin(egui::Margin::same(12.0))
-            .rounding(6.0)
+            .inner_margin(egui::Margin::same(12))
+            .corner_radius(6)
             .stroke(egui::Stroke::new(1.0, Color32::from_rgb(80, 130, 180)))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -3161,8 +3160,8 @@ impl MarkdownRenderer {
             for (i, text) in metadata.nodes.iter().enumerate() {
                 egui::Frame::none()
                     .fill(Color32::from_rgb(70, 130, 180))
-                    .inner_margin(egui::Margin::symmetric(12.0, 6.0))
-                    .rounding(4.0)
+                    .inner_margin(egui::Margin::symmetric(12, 6))
+                    .corner_radius(4)
                     .show(ui, |ui| {
                         ui.label(RichText::new(text).color(Color32::WHITE).size(12.0));
                     });
@@ -3196,8 +3195,8 @@ impl MarkdownRenderer {
             for i in 0..participant_count.min(4) {
                 egui::Frame::none()
                     .fill(Color32::from_rgb(100, 140, 180))
-                    .inner_margin(egui::Margin::symmetric(8.0, 4.0))
-                    .rounding(2.0)
+                    .inner_margin(egui::Margin::symmetric(8, 4))
+                    .corner_radius(2)
                     .show(ui, |ui| {
                         ui.label(
                             RichText::new(format!("P{}", i + 1))
@@ -3409,8 +3408,8 @@ impl MarkdownRenderer {
         egui::Frame::none()
             .fill(colors.code_bg)
             .stroke(Stroke::new(1.0, colors.border_subtle))
-            .rounding(radius::MD)
-            .inner_margin(egui::Margin::same(space::SM))
+            .corner_radius(radius::MD as u8)
+            .inner_margin(egui::Margin::same(space::SM as i8))
             .show(ui, |ui| {
                 egui::Grid::new(format!("markdown_table_{}", self.table_count))
                     .num_columns(num_cols)
@@ -4009,10 +4008,11 @@ fn truncate_url(url: &str, max_len: usize) -> String {
 /// Returns Ok(bytes) on success, Err(message) on failure
 fn fetch_remote_image_async(url: &str) -> Result<Vec<u8>, String> {
     // Use ureq with timeout to prevent indefinite blocking
-    let agent = ureq::AgentBuilder::new()
-        .timeout_read(IMAGE_FETCH_TIMEOUT)
-        .timeout_write(IMAGE_FETCH_TIMEOUT)
-        .build();
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_per_read(Some(IMAGE_FETCH_TIMEOUT))
+        .timeout_per_write(Some(IMAGE_FETCH_TIMEOUT))
+        .build()
+        .into();
 
     let response = agent
         .get(url)
@@ -4020,7 +4020,7 @@ fn fetch_remote_image_async(url: &str) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("Failed to fetch: {}", e))?;
 
     // Check content type
-    let content_type = response.content_type();
+    let content_type = response.body().mime_type().unwrap_or("");
     if !content_type.starts_with("image/") {
         return Err(format!("Not an image (content-type: {})", content_type));
     }
@@ -4031,6 +4031,7 @@ fn fetch_remote_image_async(url: &str) -> Result<Vec<u8>, String> {
 
     // Read with size limit
     response
+        .into_body()
         .into_reader()
         .take(max_size as u64)
         .read_to_end(&mut bytes)

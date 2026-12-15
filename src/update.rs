@@ -118,16 +118,19 @@ impl UpdateChecker {
 
 /// Check for updates synchronously
 pub fn check_for_update() -> Option<UpdateInfo> {
-    let response = ureq::AgentBuilder::new()
-        .timeout(std::time::Duration::from_secs(10))
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(std::time::Duration::from_secs(10)))
         .build()
+        .into();
+
+    let mut response = agent
         .get(&releases_url())
-        .set("User-Agent", &format!("mdview/{}", CURRENT_VERSION))
-        .set("Accept", "application/vnd.github.v3+json")
+        .header("User-Agent", &format!("mdview/{}", CURRENT_VERSION))
+        .header("Accept", "application/vnd.github.v3+json")
         .call()
         .ok()?;
 
-    let body = response.into_string().ok()?;
+    let body = response.body_mut().read_to_string().ok()?;
     let release: GitHubRelease = serde_json::from_str(&body).ok()?;
 
     // Skip prereleases and drafts
