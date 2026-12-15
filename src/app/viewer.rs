@@ -1313,9 +1313,23 @@ impl MdViewApp {
     }
 
     fn handle_ctrl_scroll_zoom(&mut self, ctx: &egui::Context) {
-        let scroll_delta = ctx.input(|i| {
+        let scroll_delta: f32 = ctx.input(|i| {
             if i.modifiers.command {
-                i.raw_scroll_delta.y
+                i.raw
+                    .events
+                    .iter()
+                    .filter_map(|event| match event {
+                        egui::Event::MouseWheel { unit, delta, .. } => {
+                            let scale = match unit {
+                                egui::MouseWheelUnit::Point => 1.0,
+                                egui::MouseWheelUnit::Line => 20.0,
+                                egui::MouseWheelUnit::Page => 200.0,
+                            };
+                            Some(delta.y * scale)
+                        }
+                        _ => None,
+                    })
+                    .sum()
             } else {
                 0.0
             }
@@ -1819,7 +1833,7 @@ impl MdViewApp {
             .frame(
                 egui::Frame::none()
                     .fill(colors.sidebar_bg)
-                    .inner_margin(egui::Margin::symmetric(space::MD, STATUS_BAR_PADDING_Y))
+                    .inner_margin(egui::Margin::symmetric(space::MD as i8, STATUS_BAR_PADDING_Y as i8))
                     .stroke(Stroke::new(1.0, colors.border_subtle)),
             )
             .show(ctx, |ui| {
@@ -2169,7 +2183,7 @@ impl MdViewApp {
             .frame(
                 egui::Frame::none()
                     .fill(colors.sidebar_bg)
-                    .inner_margin(egui::Margin::symmetric(BAR_PADDING_X, STATUS_BAR_PADDING_Y))
+                    .inner_margin(egui::Margin::symmetric(BAR_PADDING_X as i8, STATUS_BAR_PADDING_Y as i8))
                     .stroke(Stroke::new(1.0, colors.border_subtle)),
             )
             .show(ctx, |ui| {
@@ -2222,7 +2236,7 @@ impl MdViewApp {
             .frame(
                 egui::Frame::none()
                     .fill(colors.sidebar_bg)
-                    .inner_margin(egui::Margin::symmetric(BAR_PADDING_X, space::SM))
+                    .inner_margin(egui::Margin::symmetric(BAR_PADDING_X as i8, space::SM as i8))
                     .stroke(Stroke::new(1.0, colors.border_subtle)),
             )
             .show(ctx, |ui| {
@@ -2581,7 +2595,7 @@ impl MdViewApp {
             .frame(
                 egui::Frame::none()
                     .fill(colors.sidebar_bg)
-                    .inner_margin(egui::Margin::same(0.0))
+                    .inner_margin(egui::Margin::same(0))
                     .stroke(Stroke::new(1.0, colors.border_subtle)),
             )
             .show(ctx, |ui| {
@@ -2655,7 +2669,7 @@ impl MdViewApp {
             .frame(
                 egui::Frame::none()
                     .fill(colors.sidebar_bg)
-                    .inner_margin(egui::Margin::same(space::SM))
+                    .inner_margin(egui::Margin::same(space::SM as i8))
                     .stroke(Stroke::new(1.0, colors.border_subtle)),
             )
             .show(ctx, |ui| {
@@ -2697,7 +2711,7 @@ impl MdViewApp {
             .frame(
                 egui::Frame::none()
                     .fill(colors.content_bg)
-                    .inner_margin(egui::Margin::same(0.0)),
+                    .inner_margin(egui::Margin::same(0)),
             )
             .show(ctx, |ui| {
                 // Show drag-drop overlay if dragging
@@ -2897,8 +2911,9 @@ fn render_drag_drop_overlay(ui: &mut egui::Ui, is_dark: bool) {
     let stroke = Stroke::new(DROP_OVERLAY_STROKE, colors.accent);
     painter.rect_stroke(
         rect.shrink(DROP_OVERLAY_INSET),
-        Rounding::same(radius::XL),
+        egui::CornerRadius::same(radius::XL as u8),
         stroke,
+        egui::StrokeKind::Middle,
     );
 
     // Label on an opaque plate so it stays legible over document content
@@ -2911,7 +2926,7 @@ fn render_drag_drop_overlay(ui: &mut egui::Ui, is_dark: bool) {
     let text_rect = egui::Align2::CENTER_CENTER.anchor_size(center, galley.size());
     painter.rect_filled(
         text_rect.expand2(Vec2::new(space::XL, space::MD)),
-        Rounding::same(radius::XL),
+        egui::CornerRadius::same(radius::XL as u8),
         colors.elevated_bg,
     );
     painter.galley(text_rect.min, galley, colors.text_primary);
@@ -2924,7 +2939,7 @@ fn render_deleted_file_banner(ui: &mut egui::Ui, is_dark: bool) {
     egui::Frame::none()
         .fill(colors.warning_bg)
         .stroke(Stroke::new(1.0, colors.warning_text.gamma_multiply(0.4)))
-        .inner_margin(egui::Margin::symmetric(space::LG, space::SM))
+        .inner_margin(egui::Margin::symmetric(space::LG as i8, space::SM as i8))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(
@@ -3004,9 +3019,9 @@ fn render_welcome_screen(
                 if !recent_files.is_empty() {
                     egui::Frame::none()
                         .fill(colors.elevated_bg)
-                        .rounding(Rounding::same(radius::XL))
+                        .corner_radius(egui::CornerRadius::same(radius::XL as u8))
                         .stroke(Stroke::new(1.0, colors.border_subtle))
-                        .inner_margin(egui::Margin::same(space::XL))
+                        .inner_margin(egui::Margin::same(space::XL as i8))
                         .show(ui, |ui| {
                             let card_width =
                                 WELCOME_CARD_WIDTH.min((available_size.x - space::XXL).max(0.0));
@@ -3045,7 +3060,7 @@ fn centering_offset(available_width: f32, content_width: f32) -> f32 {
 
 /// Measure the rendered width of a short proportional-font string.
 fn measure_text_width(ui: &egui::Ui, text: &str, font_size: f32) -> f32 {
-    ui.fonts(|fonts| {
+    ui.ctx().fonts_mut(|fonts| {
         fonts
             .layout_no_wrap(
                 text.to_owned(),
@@ -3065,14 +3080,14 @@ fn render_logo_icon(ui: &mut egui::Ui) {
     let painter = ui.painter();
 
     // Solid brand mark (egui has no gradient fills)
-    painter.rect_filled(rect, Rounding::same(LOGO_ROUNDING), LOGO_COLOR);
+    painter.rect_filled(rect, egui::CornerRadius::same(LOGO_ROUNDING as u8), LOGO_COLOR);
 
     // Add subtle highlight at top
     let highlight_rect =
         egui::Rect::from_min_size(rect.min, Vec2::new(rect.width(), rect.height() * 0.4));
     painter.rect_filled(
         highlight_rect,
-        Rounding::same(LOGO_ROUNDING),
+        egui::CornerRadius::same(LOGO_ROUNDING as u8),
         LOGO_HIGHLIGHT,
     );
 
@@ -3088,14 +3103,14 @@ fn render_logo_icon(ui: &mut egui::Ui) {
         egui::Pos2::new(center.x - bar_spacing / 2.0, center.y),
         Vec2::new(bar_width, bar_height),
     );
-    painter.rect_filled(left_bar, Rounding::same(radius::XS), egui::Color32::WHITE);
+    painter.rect_filled(left_bar, egui::CornerRadius::same(radius::XS as u8), egui::Color32::WHITE);
 
     // Right bar
     let right_bar = egui::Rect::from_center_size(
         egui::Pos2::new(center.x + bar_spacing / 2.0, center.y),
         Vec2::new(bar_width, bar_height),
     );
-    painter.rect_filled(right_bar, Rounding::same(radius::XS), egui::Color32::WHITE);
+    painter.rect_filled(right_bar, egui::CornerRadius::same(radius::XS as u8), egui::Color32::WHITE);
 
     // Center diamond
     let diamond_size = size * 0.18;
@@ -3119,9 +3134,9 @@ fn render_action_hint(ui: &mut egui::Ui, shortcut: &str, description: &str, is_d
     ui.horizontal(|ui| {
         egui::Frame::none()
             .fill(colors.elevated_bg)
-            .rounding(Rounding::same(radius::SM))
+            .corner_radius(egui::CornerRadius::same(radius::SM as u8))
             .stroke(Stroke::new(1.0, colors.border_default))
-            .inner_margin(egui::Margin::symmetric(space::SM, space::XS))
+            .inner_margin(egui::Margin::symmetric(space::SM as i8, space::XS as i8))
             .show(ui, |ui| {
                 ui.label(
                     egui::RichText::new(shortcut)
@@ -3167,7 +3182,7 @@ fn render_recent_file_item(
     // Draw hover background
     if response.hovered() {
         ui.painter()
-            .rect_filled(rect, Rounding::same(radius::MD), colors.hover_bg);
+            .rect_filled(rect, egui::CornerRadius::same(radius::MD as u8), colors.hover_bg);
     }
 
     // Draw content using the painter
@@ -3214,7 +3229,8 @@ fn render_recent_file_item(
 
 impl eframe::App for MdViewApp {
     #[allow(unused_variables)]
-    fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let ctx = ui.ctx();
         // Initialize native menu for Windows (must be done after window creation)
         #[cfg(windows)]
         self.init_native_menu_windows(frame);
@@ -3394,7 +3410,7 @@ impl eframe::App for MdViewApp {
         self.flush_annotation_save_if_due();
     }
 
-    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+    fn on_exit(&mut self) {
         // Call file close hook
         #[cfg(feature = "plugins")]
         if let Some(ref path) = self.state.current_file {
@@ -3431,7 +3447,7 @@ fn setup_fonts(ctx: &egui::Context, config: &Config) {
                     if let Ok(font_data) = std::fs::read(&font_path) {
                         fonts.font_data.insert(
                             "custom_body".to_owned(),
-                            egui::FontData::from_owned(font_data),
+                            std::sync::Arc::new(egui::FontData::from_owned(font_data)),
                         );
                         fonts
                             .families
@@ -3455,7 +3471,7 @@ fn setup_fonts(ctx: &egui::Context, config: &Config) {
                     if let Ok(font_data) = std::fs::read(&font_path) {
                         fonts.font_data.insert(
                             "custom_code".to_owned(),
-                            egui::FontData::from_owned(font_data),
+                            std::sync::Arc::new(egui::FontData::from_owned(font_data)),
                         );
                         fonts
                             .families
@@ -3485,9 +3501,10 @@ fn setup_fonts(ctx: &egui::Context, config: &Config) {
 
         if path.exists() {
             if let Ok(font_data) = std::fs::read(&path) {
-                fonts
-                    .font_data
-                    .insert("symbols".to_owned(), egui::FontData::from_owned(font_data));
+                fonts.font_data.insert(
+                    "symbols".to_owned(),
+                    std::sync::Arc::new(egui::FontData::from_owned(font_data)),
+                );
                 // Add symbol font with highest priority for proportional text
                 fonts
                     .families
@@ -3519,9 +3536,10 @@ fn setup_fonts(ctx: &egui::Context, config: &Config) {
 
         if path.exists() {
             if let Ok(font_data) = std::fs::read(&path) {
-                fonts
-                    .font_data
-                    .insert("emoji".to_owned(), egui::FontData::from_owned(font_data));
+                fonts.font_data.insert(
+                    "emoji".to_owned(),
+                    std::sync::Arc::new(egui::FontData::from_owned(font_data)),
+                );
                 // Add emoji font with high priority for proportional text
                 fonts
                     .families

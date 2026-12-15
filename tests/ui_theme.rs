@@ -172,7 +172,7 @@ fn ui_icons_have_glyphs() {
 
     for glyph in icon::ALL {
         assert!(
-            ctx.fonts(|fonts| fonts.has_glyphs(&font, glyph)),
+            ctx.fonts_mut(|fonts| fonts.has_glyphs(&font, glyph)),
             "icon {glyph:?} has no glyph in egui's bundled fonts"
         );
     }

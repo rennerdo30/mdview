@@ -101,8 +101,9 @@ fn paint_row_states(
     if is_focused {
         ui.painter().rect_stroke(
             rect.shrink(1.0),
-            Rounding::same(radius::XS),
+            egui::CornerRadius::same(radius::XS as u8),
             egui::Stroke::new(FOCUS_STROKE_WIDTH, colors.accent),
+            egui::StrokeKind::Middle,
         );
     }
 }
@@ -213,7 +214,7 @@ impl TocPanel {
                 .hint_text("Filter headings")
                 .desired_width(field_width)
                 .font(egui::FontId::proportional(FILTER_FONT_SIZE))
-                .margin(egui::Margin::symmetric(6.0, space::XS));
+                .margin(egui::Margin::symmetric(6, space::XS as i8));
             let response = ui
                 .add(search_field)
                 .on_hover_text("Filter the table of contents");

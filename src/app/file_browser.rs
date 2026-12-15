@@ -448,14 +448,14 @@ impl FileBrowserPanel {
 
         if bg_color != egui::Color32::TRANSPARENT {
             ui.painter()
-                .rect_filled(rect, Rounding::same(radius::SM), bg_color);
+                .rect_filled(rect, egui::CornerRadius::same(radius::SM as u8), bg_color);
         }
 
         if is_current {
             let marker =
                 egui::Rect::from_min_size(rect.min, Vec2::new(ACTIVE_MARKER_WIDTH, rect.height()));
             ui.painter()
-                .rect_filled(marker, Rounding::same(radius::XS), colors.accent);
+                .rect_filled(marker, egui::CornerRadius::same(radius::XS as u8), colors.accent);
         }
 
         // Icon and text
