@@ -31,7 +31,7 @@ open = "5.3.4"
 indexmap = "2.14"
 rfd = "0.18"
 ureq = "3.5"
-muda = "0.21"
+muda = "0.22"
 raw-window-handle = "0.6"
 
 [dependencies.syntect]
